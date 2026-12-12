@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detective Math — Kasus Pangkat &amp; Akar</title>
+  <style>
+    :root {
+      --bg: #0f1219;
+      --bg-panel: #171c26;
+      --bg-card: #1f2633;
+      --border: #323d52;
+      --gold: #f5b942;
+      --gold-dim: rgba(245, 185, 66, 0.16);
+      --crimson: #e05263;
+      --emerald: #34c77b;
+      --text: #f1f5f9;
+      --muted: #9aa7bd;
+      --paper: #252c3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #1d2536 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 8px 12px;
+      background: rgba(23, 28, 38, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .badge-secret {
+      background: rgba(224, 82, 99, 0.18);
+      color: #ff8a98;
+      border: 1px solid rgba(224, 82, 99, 0.45);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--gold-dim);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .dept-label {
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.94rem;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .meta-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #12151c;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .case-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .case-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .case-card.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .case-card:not(.locked):hover {
+      border-color: var(--gold);
+    }
+
+    .case-code {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .case-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .case-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .case-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .timer-warn {
+      color: #ff7b8a;
+    }
+
+    .progress-wrap {
+      height: 7px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--gold);
+      width: 10%;
+      transition: width 0.25s ease;
+    }
+
+    .clue-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .clue-box {
+      background: var(--paper);
+      border: 1px dashed #51617d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .clue-text {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .opt-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      padding: 13px 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .opt-btn.correct {
+      background: rgba(52, 199, 123, 0.2);
+      border-color: var(--emerald);
+      color: #8bf5bc;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(224, 82, 99, 0.2);
+      border-color: var(--crimson);
+      color: #ff99a5;
+    }
+
+    .note-box {
+      background: rgba(245, 185, 66, 0.09);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      color: #e6edf7;
+      margin-bottom: 14px;
+    }
+
+    .result-score {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 4px 0;
+    }
+
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 8px 0 12px;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .tagline {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <span>🕵 DETECTIVE MATH &middot; UNIT KELAS 9</span>
+      <span class="badge-secret">ARSIP RAHASIA</span>
+    </header>
+
+    <!-- Layar Awal -->
+    <section id="screen-home" class="panel hero">
+      <div class="hero-emblem" aria-hidden="true">🕵️‍♀️</div>
+      <div class="dept-label">DEPARTEMEN INVESTIGASI MATEMATIKA</div>
+      <h1>THE MISSING NUMBER</h1>
+      <p class="subtitle">
+        Sebuah angka misterius hilang! Pecahkan petunjuk perpangkatan dan bentuk akar, kumpulkan bukti, lalu selesaikan semua kasus.
+      </p>
+      <button id="btn-open-board" class="btn btn-primary" type="button">
+        BUKA BERKAS KASUS &rarr;
+      </button>
+      <div class="meta-strip">
+        <span class="meta-pill">📁 5 KASUS</span>
+        <span class="meta-pill">❤ 3 KESEMPATAN</span>
+        <span class="meta-pill">⏱ 30 DETIK</span>
+      </div>
+    </section>
+
+    <!-- Papan Investigasi -->
+    <section id="screen-board" class="panel hidden">
+      <div class="section-head">
+        <div>
+          <div class="dept-label">PAPAN INVESTIGASI</div>
+          <h2>PILIH BERKAS KASUS</h2>
+        </div>
+        <button id="btn-back-home" class="btn btn-secondary btn-sm" type="button">&larr; KEMBALI</button>
+      </div>
+      <p class="subtitle">
+        Setiap kasus berisi 10 petunjuk. Pecahkan minimal 6 petunjuk untuk membuka kasus berikutnya.
+      </p>
+      <div id="case-list" class="case-grid"></div>
+    </section>
+
+    <!-- Layar Investigasi -->
+    <section id="screen-play" class="panel hidden">
+      <div class="hud">
+        <span id="hud-case">KASUS 01</span>
+        <span id="hud-score">⭐ 0</span>
+        <span id="hud-lives">❤ ❤ ❤</span>
+        <span id="hud-timer">⏱ 30</span>
+      </div>
+      <div class="progress-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div id="clue-tag" class="clue-tag">PETUNJUK 1 / 10</div>
+      <div class="clue-box">
+        <p id="clue-text" class="clue-text"></p>
+      </div>
+      <div id="options-grid" class="options"></div>
+      <div id="note-box" class="note-box hidden"></div>
+      <button id="btn-next" class="btn btn-primary hidden" type="button">
+        LANJUTKAN INVESTIGASI &rarr;
+      </button>
+    </section>
+
+    <!-- Laporan Investigasi -->
+    <section id="screen-result" class="panel hero hidden">
+      <div class="hero-emblem" aria-hidden="true">🔎</div>
+      <div class="dept-label">LAPORAN INVESTIGASI</div>
+      <h1 id="result-title">KASUS SELESAI</h1>
+      <div id="result-score" class="result-score">0 POIN</div>
+      <div class="result-stats">
+        <span id="result-correct">✅ Benar: 0</span>
+        <span id="result-wrong">❌ Salah: 0</span>
+      </div>
+      <p id="result-message" class="subtitle"></p>
+      <div class="result-actions">
+        <button id="btn-to-board" class="btn btn-secondary" type="button">PAPAN KASUS</button>
+        <button id="btn-retry" class="btn btn-primary" type="button">ULANGI KASUS</button>
+      </div>
+    </section>
+
+    <footer class="tagline">
+      Setiap angka meninggalkan petunjuk. Temukan jawabannya! 🔍
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "detective_math_pangkat_akar_v1";
+
+    const CASES = [
+      {
+        code: "KASUS 01",
+        title: "Jejak Pangkat Bulat Positif",
+        desc: "Perkalian, pembagian, dan perpangkatan bilangan berpangkat.",
+        clues: [
+          { q: "Angka hilang N memenuhi 2³ × 2⁴ = 2ᴺ. Berapa N?", opts: ["7", "12", "1", "6"], ans: 0, note: "Basis sama saat dikali: jumlahkan pangkatnya (3 + 4 = 7)." },
+          { q: "Di brankas tertulis 5⁶ ÷ 5² = 5ᴺ. Berapa N?", opts: ["3", "4", "8", "12"], ans: 1, note: "Basis sama saat dibagi: kurangkan pangkatnya (6 − 2 = 4)." },
+          { q: "Kode kunci adalah (3²)³ = 3ᴺ. Nilai N adalah...", opts: ["5", "6", "8", "9"], ans: 1, note: "Pangkat dipangkatkan: kalikan pangkatnya (2 × 3 = 6)." },
+          { q: "Hitung nilai bukti: 2⁵ − 3² = ...", opts: ["23", "19", "25", "1"], ans: 0, note: "2⁵ = 32 dan 3² = 9, jadi 32 − 9 = 23." },
+          { q: "Jika (2 × 5)³ = 10ᴺ, berapa angka N?", opts: ["2", "3", "6", "5"], ans: 1, note: "(2 × 5)³ = 10³, sehingga N = 3." },
+          { q: "Nilai dari 4³ ÷ 2⁴ adalah...", opts: ["2", "4", "8", "16"], ans: 1, note: "4³ = (2²)³ = 2⁶, lalu 2⁶ ÷ 2⁴ = 2² = 4." },
+          { q: "Sederhanakan 7³ × 7 × 7² = 7ᴺ. Nilai N adalah...", opts: ["5", "6", "7", "8"], ans: 1, note: "7 sama dengan 7¹, jadi 3 + 1 + 2 = 6." },
+          { q: "Berapa hasil dari (−3)³ + 10?", opts: ["−17", "37", "−19", "1"], ans: 0, note: "(−3)³ = −27, kemudian −27 + 10 = −17." },
+          { q: "Jika 9² = 3ᴺ, maka angka hilang N adalah...", opts: ["2", "3", "4", "6"], ans: 2, note: "9² = (3²)² = 3⁴, jadi N = 4." },
+          { q: "Nilai dari (−2)⁴ × 2 = ...", opts: ["−32", "16", "32", "−16"], ans: 2, note: "Pangkat genap membuat hasil positif: 16 × 2 = 32." }
+        ]
+      },
+      {
+        code: "KASUS 02",
+        title: "Misteri Pangkat Nol & Negatif",
+        desc: "Membongkar sandi pecahan dan eksponen negatif.",
+        clues: [
+          { q: "Nilai dari 15⁰ + 4⁰ adalah...", opts: ["0", "1", "2", "19"], ans: 2, note: "Setiap bilangan tak nol berpangkat 0 bernilai 1 (1 + 1 = 2)." },
+          { q: "Sandi 2⁻³ setara dengan pecahan...", opts: ["1/8", "−8", "1/6", "−1/8"], ans: 0, note: "2⁻³ = 1 / 2³ = 1/8." },
+          { q: "Jika 1/5² = 5ᴺ, berapa angka N?", opts: ["2", "−2", "1/2", "−5"], ans: 1, note: "Pindah ke pembilang mengubah tanda pangkat menjadi −2." },
+          { q: "Hasil dari 3⁻² × 3⁴ adalah...", opts: ["3", "6", "9", "27"], ans: 2, note: "3⁻²⁺⁴ = 3² = 9." },
+          { q: "Nilai dari (1/2)⁻³ adalah...", opts: ["1/8", "6", "8", "−8"], ans: 2, note: "(1/2)⁻³ = 2³ = 8." },
+          { q: "Berapa hasil dari 4⁻¹ + 2⁻²?", opts: ["1/2", "1/6", "3/4", "1"], ans: 0, note: "1/4 + 1/4 = 2/4 = 1/2." },
+          { q: "Jika 10⁻⁴ ÷ 10⁻⁶ = 10ᴺ, nilai N adalah...", opts: ["−10", "−2", "2", "10"], ans: 2, note: "−4 − (−6) = −4 + 6 = 2." },
+          { q: "Nilai dari (7 × 3)⁰ × 5² adalah...", opts: ["0", "1", "25", "525"], ans: 2, note: "(7 × 3)⁰ = 1, dikali 25 menghasilkan 25." },
+          { q: "Bentuk positif dari (a⁻³)² adalah...", opts: ["a⁶", "1/a⁶", "1/a⁵", "a⁵"], ans: 1, note: "(a⁻³)² = a⁻⁶ = 1/a⁶." },
+          { q: "Jika 2ᴺ = 1/32, maka nilai N adalah...", opts: ["−4", "−5", "−6", "5"], ans: 1, note: "32 = 2⁵, sehingga 1/32 = 2⁻⁵." }
+        ]
+      },
+      {
+        code: "KASUS 03",
+        title: "Kode Bentuk Akar Dasar",
+        desc: "Menyederhanakan akar kuadrat dan mengenali kuadrat sempurna.",
+        clues: [
+          { q: "Bentuk paling sederhana dari √50 adalah...", opts: ["5√2", "2√5", "25√2", "10√5"], ans: 0, note: "√50 = √(25 × 2) = 5√2." },
+          { q: "Jika √72 = N√2, berapa angka hilang N?", opts: ["4", "6", "8", "9"], ans: 1, note: "√72 = √(36 × 2) = 6√2, jadi N = 6." },
+          { q: "Sederhanakan √48 menjadi bentuk akar terkecil.", opts: ["2√12", "3√4", "4√3", "6√2"], ans: 2, note: "√48 = √(16 × 3) = 4√3." },
+          { q: "Angka di dalam akar hilang: 3√5 = √N. Berapa N?", opts: ["15", "30", "45", "75"], ans: 2, note: "3√5 = √(9 × 5) = √45." },
+          { q: "Nilai dari √144 − √81 adalah...", opts: ["3", "5", "7", "21"], ans: 0, note: "12 − 9 = 3." },
+          { q: "Bentuk sederhana dari √108 adalah...", opts: ["3√12", "6√3", "9√2", "4√7"], ans: 1, note: "√108 = √(36 × 3) = 6√3." },
+          { q: "Jika 4√7 = √N, nilai N adalah...", opts: ["28", "56", "112", "196"], ans: 2, note: "4√7 = √(16 × 7) = √112." },
+          { q: "Bentuk sederhana dari √75 adalah...", opts: ["5√3", "3√5", "15√5", "25√3"], ans: 0, note: "√75 = √(25 × 3) = 5√3." },
+          { q: "Nilai dari ∛64 + √16 adalah...", opts: ["6", "8", "10", "12"], ans: 1, note: "∛64 = 4 dan √16 = 4, sehingga 4 + 4 = 8." },
+          { q: "Jika √(N) = 13, berapa angka hilang N?", opts: ["126", "149", "169", "196"], ans: 2, note: "N = 13² = 169." }
+        ]
+      },
+      {
+        code: "KASUS 04",
+        title: "Operasi & Rasionalisasi Akar",
+        desc: "Menjumlahkan, mengalikan, dan merasionalkan penyebut akar.",
+        clues: [
+          { q: "Hasil dari 4√3 + 5√3 − 2√3 adalah...", opts: ["7√3", "7√9", "11√3", "6√3"], ans: 0, note: "Akar sejenis: (4 + 5 − 2)√3 = 7√3." },
+          { q: "Sederhanakan √18 + √8.", opts: ["√26", "5√2", "6√2", "4√2"], ans: 1, note: "3√2 + 2√2 = 5√2." },
+          { q: "Nilai dari √6 × √24 adalah...", opts: ["10", "12", "14", "18"], ans: 1, note: "√(6 × 24) = √144 = 12." },
+          { q: "Hasil dari 2√5 × 3√5 adalah...", opts: ["6√5", "15", "30", "60"], ans: 2, note: "2 × 3 × (√5 × √5) = 6 × 5 = 30." },
+          { q: "Rasionalkan penyebut 6 / √3.", opts: ["2√3", "3√2", "6√3", "√3"], ans: 0, note: "(6√3) / 3 = 2√3." },
+          { q: "Bentuk rasional dari 10 / √5 adalah...", opts: ["5√2", "2√5", "10√5", "√5"], ans: 1, note: "(10√5) / 5 = 2√5." },
+          { q: "Hasil dari √27 − √12 adalah...", opts: ["√15", "√3", "2√3", "5√3"], ans: 1, note: "3√3 − 2√3 = √3." },
+          { q: "Hitung (√7 + √2)(√7 − √2).", opts: ["5", "9", "√5", "7"], ans: 0, note: "Selisih kuadrat: (√7)² − (√2)² = 7 − 2 = 5." },
+          { q: "Rasionalkan 4 / (√6 − √2).", opts: ["√6 + √2", "2(√6 + √2)", "√6 − √2", "4(√6 + √2)"], ans: 0, note: "Penyebut menjadi 6 − 2 = 4, lalu 4 / 4 = 1." },
+          { q: "Hasil dari √80 ÷ √5 adalah...", opts: ["2", "4", "8", "16"], ans: 1, note: "√(80 ÷ 5) = √16 = 4." }
+        ]
+      },
+      {
+        code: "KASUS 05",
+        title: "Arsip Akhir: Pangkat Pecahan & Notasi Ilmiah",
+        desc: "Menggabungkan eksponen pecahan dan bentuk baku untuk menutup kasus.",
+        clues: [
+          { q: "Nilai dari 16^(1/2) adalah...", opts: ["2", "4", "8", "32"], ans: 1, note: "16^(1/2) = √16 = 4." },
+          { q: "Hitung nilai dari 27^(2/3).", opts: ["3", "6", "9", "18"], ans: 2, note: "(∛27)² = 3² = 9." },
+          { q: "Jika 8^(2/3) = N, berapa angka hilang N?", opts: ["2", "4", "6", "16"], ans: 1, note: "(∛8)² = 2² = 4." },
+          { q: "Nilai dari 32^(3/5) adalah...", opts: ["6", "8", "12", "16"], ans: 1, note: "(⁵√32)³ = 2³ = 8." },
+          { q: "Bentuk baku (notasi ilmiah) dari 450.000 adalah...", opts: ["4,5 × 10⁵", "45 × 10⁴", "0,45 × 10⁶", "4,5 × 10⁴"], ans: 0, note: "Koefisien harus di antara 1 dan 10: 4,5 × 10⁵." },
+          { q: "Bentuk baku dari 0,00072 adalah...", opts: ["7,2 × 10⁻⁴", "7,2 × 10⁻³", "72 × 10⁻⁵", "7,2 × 10⁴"], ans: 0, note: "Koma digeser 4 langkah ke kanan: 7,2 × 10⁻⁴." },
+          { q: "Nilai dari 25^(−1/2) adalah...", opts: ["−5", "1/5", "−1/5", "5"], ans: 1, note: "1 / √25 = 1/5." },
+          { q: "Hasil dari (2 × 10³) × (3 × 10⁴) adalah...", opts: ["6 × 10⁷", "5 × 10⁷", "6 × 10¹²", "6 × 10⁶"], ans: 0, note: "(2 × 3) × 10³⁺⁴ = 6 × 10⁷." },
+          { q: "Jika 4^(3/2) + 9^(1/2) = N, nilai N adalah...", opts: ["9", "11", "13", "15"], ans: 1, note: "4^(3/2) = 2³ = 8 dan 9^(1/2) = 3, jadi 8 + 3 = 11." },
+          { q: "Hasil dari (8 × 10⁶) ÷ (2 × 10²) adalah...", opts: ["4 × 10³", "4 × 10⁴", "6 × 10⁴", "4 × 10⁸"], ans: 1, note: "(8 ÷ 2) × 10⁶⁻² = 4 × 10⁴." }
+        ]
+      }
+    ];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            unlocked: Math.min(CASES.length, Math.max(1, Number(parsed.unlocked) || 1)),
+            best: Array.isArray(parsed.best) ? parsed.best : [0, 0, 0, 0, 0]
+          };
+        }
+      } catch (e) {}
+      return { unlocked: 1, best: [0, 0, 0, 0, 0] };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+    }
+
+    const progress = loadProgress();
+    let currentCaseIdx = 0;
+    let clueIdx = 0;
+    let score = 0;
+    let lives = 3;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let timeLeft = 30;
+    let timerId = null;
+    let answered = false;
+
+    const screens = {
+      home: document.getElementById("screen-home"),
+      board: document.getElementById("screen-board"),
+      play: document.getElementById("screen-play"),
+      result: document.getElementById("screen-result")
+    };
+
+    function showScreen(name) {
+      stopTimer();
+      Object.values(screens).forEach((el) => el.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+    }
+
+    function renderBoard() {
+      const list = document.getElementById("case-list");
+      list.innerHTML = "";
+      CASES.forEach((c, idx) => {
+        const isLocked = idx + 1 > progress.unlocked;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "case-card" + (isLocked ? " locked" : "");
+        btn.disabled = isLocked;
+        const bestScore = progress.best[idx] || 0;
+        btn.innerHTML = `
+          <div>
+            <div class="case-code">${c.code}</div>
+            <div class="case-title">${c.title}</div>
+            <div class="case-desc">${c.desc}</div>
+          </div>
+          <div class="case-status">
+            ${isLocked ? "🔒 Terkunci" : `⭐ ${bestScore} POIN`}
+          </div>
+        `;
+        btn.addEventListener("click", () => startCase(idx));
+        list.appendChild(btn);
+      });
+      showScreen("board");
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateHud() {
+      const c = CASES[currentCaseIdx];
+      document.getElementById("hud-case").textContent = c.code;
+      document.getElementById("hud-score").textContent = `⭐ ${score}`;
+      const hearts = Array.from({ length: 3 }, (_, i) => (i < lives ? "❤" : "🖤")).join(" ");
+      document.getElementById("hud-lives").textContent = hearts;
+      const timerEl = document.getElementById("hud-timer");
+      timerEl.textContent = `⏱ ${timeLeft}`;
+      timerEl.classList.toggle("timer-warn", timeLeft <= 8);
+    }
+
+    function startCase(idx) {
+      currentCaseIdx = idx;
+      clueIdx = 0;
+      score = 0;
+      lives = 3;
+      correctCount = 0;
+      wrongCount = 0;
+      showScreen("play");
+      renderClue();
+    }
+
+    function renderClue() {
+      stopTimer();
+      answered = false;
+      timeLeft = 30;
+      const c = CASES[currentCaseIdx];
+      const item = c.clues[clueIdx];
+
+      updateHud();
+      document.getElementById("progress-bar").style.width = `${((clueIdx + 1) / c.clues.length) * 100}%`;
+      document.getElementById("clue-tag").textContent = `PETUNJUK ${clueIdx + 1} / ${c.clues.length}`;
+      document.getElementById("clue-text").textContent = item.q;
+
+      const noteBox = document.getElementById("note-box");
+      noteBox.classList.add("hidden");
+      noteBox.textContent = "";
+
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.classList.add("hidden");
+
+      const optsGrid = document.getElementById("options-grid");
+      optsGrid.innerHTML = "";
+      item.opts.forEach((label, optIndex) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn";
+        b.textContent = label;
+        b.addEventListener("click", () => handleAnswer(optIndex));
+        optsGrid.appendChild(b);
+      });
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateHud();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function revealExplanation(selectedIdx, isTimeout) {
+      const item = CASES[currentCaseIdx].clues[clueIdx];
+      const buttons = document.querySelectorAll("#options-grid .opt-btn");
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) {
+          b.classList.add("correct");
+        } else if (i === selectedIdx) {
+          b.classList.add("wrong");
+        }
+      });
+
+      const noteBox = document.getElementById("note-box");
+      const prefix = isTimeout ? "Waktu habis! " : "";
+      noteBox.textContent = `CATATAN DETEKTIF: ${prefix}${item.note}`;
+      noteBox.classList.remove("hidden");
+
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.textContent =
+        lives <= 0 || clueIdx + 1 >= CASES[currentCaseIdx].clues.length
+          ? "LIHAT LAPORAN INVESTIGASI →"
+          : "LANJUTKAN INVESTIGASI →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (answered) return;
+      answered = true;
+      stopTimer();
+      const item = CASES[currentCaseIdx].clues[clueIdx];
+      if (selectedIdx === item.ans) {
+        correctCount += 1;
+        score += 10 + Math.floor(timeLeft / 3);
+      } else {
+        wrongCount += 1;
+        lives = Math.max(0, lives - 1);
+      }
+      updateHud();
+      revealExplanation(selectedIdx, false);
+    }
+
+    function handleTimeout() {
+      if (answered) return;
+      answered = true;
+      wrongCount += 1;
+      lives = Math.max(0, lives - 1);
+      updateHud();
+      revealExplanation(-1, true);
+    }
+
+    function finishCase() {
+      if (score > (progress.best[currentCaseIdx] || 0)) {
+        progress.best[currentCaseIdx] = score;
+      }
+      const passed = correctCount >= 6;
+      if (passed && currentCaseIdx + 1 < CASES.length) {
+        progress.unlocked = Math.max(progress.unlocked, currentCaseIdx + 2);
+      }
+      saveProgress();
+
+      document.getElementById("result-title").textContent = passed ? "KASUS SELESAI" : "INVESTIGASI TERHENTI";
+      document.getElementById("result-score").textContent = `${score} POIN`;
+      document.getElementById("result-correct").textContent = `✅ Benar: ${correctCount}`;
+      document.getElementById("result-wrong").textContent = `❌ Salah: ${wrongCount}`;
+      document.getElementById("result-message").textContent = passed
+        ? currentCaseIdx + 1 < CASES.length
+          ? "Bukti cukup! Berkas kasus berikutnya di Papan Investigasi sudah terbuka."
+          : "Seluruh 5 berkas kasus perpangkatan dan bentuk akar berhasil dipecahkan!"
+        : "Minimal 6 petunjuk harus benar untuk membuka kasus berikutnya. Coba ulangi investigasi ini.";
+
+      showScreen("result");
+    }
+
+    document.getElementById("btn-open-board").addEventListener("click", renderBoard);
+    document.getElementById("btn-back-home").addEventListener("click", () => showScreen("home"));
+    document.getElementById("btn-to-board").addEventListener("click", renderBoard);
+    document.getElementById("btn-retry").addEventListener("click", () => startCase(currentCaseIdx));
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (lives <= 0 || clueIdx + 1 >= CASES[currentCaseIdx].clues.length) {
+        finishCase();
+      } else {
+        clueIdx += 1;
+        renderClue();
+      }
+    });
+  </script>
+</body>
+</html>
